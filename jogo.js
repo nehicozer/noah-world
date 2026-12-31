@@ -42,8 +42,8 @@ class Pers{constructor(k,x=0,y=90){this.k=k;this.A=new Ator(k);this.x=x;this.y=y
 const N=new Pers('N',-60,90),T=new Pers('T',110,120);const B={};for(const k of'DGRPK')B[k]=new Pers(k);
 const TODOS=[N,T,...Object.values(B)];
 // arte do Neto (capa e praia do peixinho) numa tela própria. Sem WebGL, o jogo usa o desenho antigo
-const X={k:'X',fala:0,toca(a){if(GESTO[a])A2.X?.faz(GESTO[a])}},EL={k:'E',fala:0,toca(a){if(GESTO[a])A2.E?.faz(GESTO[a])}},LIDOS=[...TODOS,X,EL];const FASES=[{cena:'peixe',roda:praiaDoPeixe},{cena:'cachorro',roda:telaCachorro},{cena:'folha',roda:telaFolha},{cena:'raposa',roda:telaRaposa},{cena:'elefante',roda:arena}];let arte='carregando';const comArte=()=>arte=='ok'&&(cena=='titulo'||FASES.some(f=>f.cena==cena));
-const GESTO={festa:'pula',oi:'oi',rir:'rir'};
+const X={k:'X',fala:0,toca(a){if(GESTO[a])A2.X?.faz(GESTO[a])}},EL={k:'E',fala:0,toca(a){if(GESTO[a])A2.E?.faz(GESTO[a])}},LIDOS=[...TODOS,X,EL];const FASES=[{cena:'peixe',roda:praiaDoPeixe},{cena:'cachorro',roda:telaCachorro},{cena:'folha',roda:telaFolha},{cena:'raposa',roda:telaRaposa},{cena:'elefante',roda:arena}];let arte='carregando';const comArte=()=>arte=='ok'&&(cena=='titulo'||cena=='mapa'||FASES.some(f=>f.cena==cena));
+const GESTO={festa:'pula',oi:'oi',rir:'rir',gira:'gira',danca:'danca',sacode:'sacode',cava:'cava',sopra:'sopra',chuta:'chuta',olha:'olha'};
 
 // ---------------------------------------------------------------- câmera e tela
 const LONGE=1.22;const M=new Mundo(),CP=new Capa(M);let W=1,H=1,D=1,tempo=0,cena='titulo';const cam={x:60,w:620,h:640,fx:.5,fy:null,s:0,gy:0,ax:0};
@@ -67,7 +67,7 @@ let alvos=[];let brilhoAlvo=null;
 const noMundo=(x,y,f,e=1,a=0)=>{c.save();c.translate(X2(x),Y2(y));c.scale(vis.s*e,vis.s*e);if(a)c.rotate(a);usa(c);f();c.restore()};
 const PET=Array.from({length:16},(_,i)=>({a:Math.random(),b:Math.random(),v:.5+Math.random(),i}));
 function petalas(){for(const p of PET){const y=((p.b+tempo*.022*p.v)%1),x=((p.a+tempo*.012*p.v+.03*Math.sin(tempo*.8+p.i))%1),e=(.55+.5*p.v)*Math.min(1.3,H/800+.3);c.save();c.translate(x*(W+60)-30,y*(H+40)-20);c.rotate(tempo*.7*p.v+p.i);c.scale(e,e*(.45+.55*Math.abs(Math.sin(tempo*1.3+p.i))));c.globalAlpha=.85;c.fillStyle=p.i%4?'#ffc2d6':'#fff';c.beginPath();c.moveTo(0,-8);c.quadraticCurveTo(9,-3,0,8);c.quadraticCurveTo(-9,-3,0,-8);c.fill();c.restore()}c.globalAlpha=1}
-function desenhaArte(dt){const n=mede();for(const[a,p]of[[A2.N,N],[A2.T,T],[A2.X,X],[A2.E,EL]])if(a){a.fala=p.fala;a.nivel=p.mic?micN:p.fala?n:0}A2.quadro(dt)}
+function desenhaArte(dt){const n=mede();if(cena=='mapa')A2.falaMapa(T.fala,N.fala,N.mic?micN:n);for(const[a,p]of[[A2.N,N],[A2.T,T],[A2.X,X],[A2.E,EL]])if(a){a.fala=p.fala;a.nivel=p.mic?micN:p.fala?n:0}A2.quadro(dt)}
 function desenha(dt){if(comArte())return desenhaArte(dt);if(cena=='titulo'&&arte=='carregando')return;c.setTransform(D,0,0,D,0,0);const v=vis;if(cena=='titulo'){CP.desenha(c,tempo);petalas();N.desenha(c,v);T.desenha(c,v);CP.desenhaLogo(c,tempo);return}M.ceu(c,v,tempo);M.chao(c,v,tempo);
  const L=[];for(const[n,x,y,e,a]of ENFEITES)if(x>v.x0-420&&x<v.x1+420)L.push([y,()=>{const b=balanco[x]||0;M.peca(c,n,X2(x),Y2(y),e*v.s,a,0);if(b){}} ,n,x,y,e,a]);
  for(const k of cenario)if(k.x==null||k.x>v.x0-500&&k.x<v.x1+500)L.push([k.y,k.f]);for(const p of TODOS)L.push([p.y+(p.z||0),()=>p.desenha(c,v)]);
@@ -80,7 +80,7 @@ function desenha(dt){if(comArte())return desenhaArte(dt);if(cena=='titulo'&&arte
 const balanco={};const treme=async x=>{if(balanco[x])return;const t0=tempo;while(tempo-t0<.6){balanco[x]=Math.sin((tempo-t0)*21)*(1-(tempo-t0)/.6);await quadroNovo()}delete balanco[x]};
 let esperaQ=[];const quadroNovo=()=>new Promise(r=>esperaQ.push(r));
 const anima=async(d,f)=>{const t0=tempo;let k=0;while(k<1){k=cl((tempo-t0)/d);f(k);if(k<1)await quadroNovo()}};
-const mola=t=>1-Math.cos(t*4.5*Math.PI)*Math.exp(-t*6);
+const mola=t=>t>=1?1:1-Math.cos(t*4.5*Math.PI)*Math.exp(-t*6);
 
 let pesado=0,ult=performance.now(),med=16,lento=0;function laco(t){const real=t-ult,dt=Math.min(.05,real/1000);ult=t;if(real<200){med+=(real-med)*.05;if(++lento>90){lento=0;passoRef=med>32?3:med>24?2:med<22?1:passoRef;if(med>34&&++pesado>3&&tetoD>1.3){tetoD=1.3;tamanho()}}}
  tempo+=dt;quadro++;passoCam(dt);for(const p of TODOS)if(p.vis)p.passo(dt);for(const p of PT){p.t+=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}PT=PT.filter(p=>p.t<p.d);
@@ -123,16 +123,16 @@ const guardaTreino=k=>{if(!S.treino.includes(k)){S.treino.push(k);guarda()}},tir
 // o Teco acalma, fala certo e a aventura segue. A palavra fica guardada para treinar depois.
 async function ajuda(quem,k,frase='t_calma'){T.dir=quem==T?T.dir:T.dir;quem.toca('oi');await diz(quem,frase);await diz(quem==EL?T:quem,'t_assim');await digaP(quem,k);await pausa(250);await devagar(quem,k);guardaTreino(k);if(!falouVolta){falouVolta=true;await diz(T,'t_volta')}cartao(null)}
 // pergunta, escuta, ensina. devolve 'certo' ou 'ajuda'
-async function conversa({quem=T,pergunta,alvo,outras=[],aoOutra,aoErro}){let n=0,sil=0;const aj=quem==EL||quem==X?T:quem;pedido=[alvo];await diz(quem,pergunta,{pede:1});for(;;){const som=await ouve(sil>2?{espera:20000}:{});if(!voz)return'toque';
+async function conversa({quem=T,pergunta,alvo,outras=[],aoOutra,aoErro,falaOutra='t_outra'}){let n=0,sil=0;const aj=quem==EL||quem==X?T:quem;pedido=[alvo];await diz(quem,pergunta,{pede:1});for(;;){const som=await ouve(sil>2?{espera:20000}:{});if(!voz)return'toque';
   if(!som){if(++sil<3){T.toca('curioso');await diz(aj,'t_ouvi');await diz(quem,pergunta,{pede:1})}else if(sil<9)await diz(quem,pergunta,{pede:1});continue}sil=0;
   const v=OUV.avalia(som,alvo,outras,FIRME[S.firme]+.22*n);registro.push({alvo,...v});if(v.v=='certo'){cartao(null);legenda('');if(!n)tiraTreino(alvo);return'certo'}
   n++;sfx.boing();aoErro?.();if(n>=3){await ajuda(quem==X?T:quem,alvo,quem.k=='K'?'k_calma':quem==EL?'e_calma':'t_calma');return'ajuda'}
-  if(v.v=='outra'&&aoOutra){await Promise.all([aoOutra(v.outra),diz(T,'t_outra')]);if(n<2){await diz(quem,pergunta,{pede:1});continue}}
+  if(v.v=='outra'&&aoOutra){await Promise.all([aoOutra(v.outra),diz(T,falaOutra)]);if(n<2){await diz(quem,pergunta,{pede:1});continue}}
   if(n==1){await diz(aj,'t_quase1');await digaP(quem==X?T:quem,alvo);const z=v.v=='troca'?somTrocado(alvo,v.ouviu):null;if(z){T.toca('curioso');await diz(aj,'z_'+z)}await devagar(quem==X?T:quem,alvo)}else{await diz(aj,'t_quase2');await devagar(quem==X?T:quem,alvo);await pausa(200);await devagar(quem==X?T:quem,alvo)}
   await diz(aj,'t_vez'+(n>1?2:1))}}
 const registro=[];let pedido=null;
 // fala livre: oi, tchau, vamos. Qualquer som da criança vale
-async function solto(quem,pergunta,vezes=2){pedido=null;for(let i=0;i<vezes;i++){if(!voz)return false;await diz(quem,pergunta,{pede:1});const s=await ouve({espera:4500,maximo:2500});if(s){legenda('');return true}}legenda('');return false}
+async function solto(quem,pergunta,vezes=2,op={}){pedido=null;for(let i=0;i<vezes;i++){if(!voz)return false;await diz(quem,pergunta,{pede:1});const s=await ouve({espera:4500,maximo:2500,...op});if(op.sinal?.())return false;if(s){legenda('');return true}}legenda('');return false}
 // O microfone é pedido uma vez só, no toque do botão de jogar. Depois o jogo escuta sozinho, sem pedir de novo.
 let ligandoMic=null,avisou=false,porque='';
 function ligaMic(){if(voz||!S.mic)return ligandoMic=Promise.resolve(voz);if(!navigator.mediaDevices?.getUserMedia){porque='sem';return ligandoMic=Promise.resolve(false)}
@@ -200,12 +200,12 @@ async function raposa(){const x=POSTO[3]+60,p=B.R,n=S.idade;p.vis=true;p.x=x;p.y
 // ---------------------------------------------------------------- pinguim: flores cantoras
 // a criança fala as cores na ordem: pode ser uma de cada vez ou todas juntas
 const ajudou=new Set;  // cor em que o Teco já ajudou: dali em diante, um erro só e a música segue
-async function falaCores(p,F,seq,NC,canta){let i=0,n=0,sil=0;const nomes=NC.slice(0,F.length),resta=()=>seq.slice(i).map(k=>NC[k]);await diz(p,seq.length>1?'p_c2':'p_c3',{pede:1});
- while(i<seq.length){pedido=resta();const som=await ouve({maximo:2200+1300*(seq.length-i),silencio:750});if(!voz)return false;if(!som){if(++sil>8)continue;await diz(p,'t_ouvi');for(const k of seq.slice(i))await canta(F[k]);await diz(p,'p_c3',{pede:1});continue}sil=0;
-  const v=OUV.sequencia(som,resta(),nomes,FIRME[S.firme]+.22*n);registro.push({alvo:resta().join(' '),...v});if(v.n){for(let j=0;j<v.n;j++){await canta(F[seq[i]]);i++}if(i<seq.length)await diz(p,'p_c3',{pede:1});continue}
+async function falaCores(p,F,seq,NC,canta){let i=0,n=0,sil=0;const X1=p==X,c2=X1?'v_c2':'p_c2',c3=X1?'v_c3':c3,e=X1?T:p,nomes=NC.slice(0,F.length),resta=()=>seq.slice(i).map(k=>NC[k]);await diz(p,seq.length>1?c2:c3,{pede:1});
+ while(i<seq.length){pedido=resta();const som=await ouve({maximo:2200+1300*(seq.length-i),silencio:750});if(!voz)return false;if(!som){if(++sil>8)continue;await diz(e,'t_ouvi');for(const k of seq.slice(i))await canta(F[k]);await diz(p,c3,{pede:1});continue}sil=0;
+  const v=OUV.sequencia(som,resta(),nomes,FIRME[S.firme]+.22*n);registro.push({alvo:resta().join(' '),...v});if(v.n){for(let j=0;j<v.n;j++){await canta(F[seq[i]]);i++}if(i<seq.length)await diz(p,c3,{pede:1});continue}
   n++;sfx.boing();const k=NC[seq[i]],o=F[seq[i]],ja=ajudou.has(k);
   if(n>=3||ja){if(!ja)await diz(T,'t_calma');await diz(T,'t_assim');ajudou.add(k);guardaTreino(k);while(i<seq.length){canta(F[seq[i]],.9);await digaP(T,NC[seq[i]]);i++}cartao(null);if(!falouVolta){falouVolta=true;await diz(T,'t_volta')}break}
-  await diz(p,v.v=='outra'?'t_outra':'t_quase1');canta(o,.9);await digaP(p,k);if(n>1||v.v=='troca')await devagar(p,k);cartao(null);if(v.v=='outra'){await pausa(200);for(const z of seq.slice(i))await canta(F[z])}await diz(p,'p_c3',{pede:1})}
+  await diz(e,v.v=='outra'?'t_outra':'t_quase1');canta(o,.9);await digaP(e,k);if(n>1||v.v=='troca')await devagar(e,k);cartao(null);if(v.v=='outra'){await pausa(200);for(const z of seq.slice(i))await canta(F[z])}await diz(p,c3,{pede:1})}
  cartao(null);return true}
 async function pinguim(){ajudou.clear();const x=POSTO[4]+60,p=B.P,n=S.idade;p.vis=true;p.x=x+30;p.y=-4;p.dir=-1;const nf=n?4:3,CF=[['#ff6fa5','#cf3f7c'],['#ffd83a','#e0a31c'],['#4fa8ff','#2470d0'],['#a573f0','#6f42c4']],NC=['rosa','amarela','azul','roxa'],dx=nf==3?[-235,0,235]:[-276,-92,92,276],yf=deitado()?84:120,F=dx.map((d,i)=>({x:x+d,b:0,i}));
  cenario=F.map(o=>({x:o.x,y:yf,f:()=>noMundo(o.x,yf,()=>flor(...CF[o.i],o.b,tempo+o.i),nf==3?1.12:.98)}));
@@ -254,7 +254,7 @@ const mostra=q=>{for(const s of['#titulo','#criar','#fim','#fim2'])$(s).hidden=s
 function titulo(){cena='titulo';document.body.classList.toggle('arte',arte=='ok');N.dir=1;T.dir=-1;cam.x=cam.ax=0;cam.s=0;if(arte=='ok')A2.vai('capa');lugarCapa();mostra('#titulo')}
 // a tela se fecha num círculo e abre já na próxima
 async function passagem(f){const o=$('#iris');o.hidden=false;o.className='fecha1';await pausa(620);f();o.className='abre1';await pausa(600);o.hidden=true}
-let indo=false;$('#bjogar').onclick=async()=>{if(indo||arte=='carregando')return;indo=true;iniciar();ligaMic();if(arte=='ok'){sfx.pop();sfx.festa();A2.clica();await pausa(950);indo=false;return abreFase(S.fase<FASES.length?S.fase||0:0)}
+let indo=false;$('#bjogar').onclick=async()=>{if(indo||arte=='carregando')return;indo=true;iniciar();ligaMic();if(arte=='ok'){sfx.pop();sfx.festa();A2.clica();await pausa(950);indo=false;{const f=S.fase<FASES.length?S.fase||0:0;return f?viagem(f):abreFase(0)}}
  sfx.festa();N.toca('festa');T.toca('festa');await passagem(entraMundo);indo=false};
 {const b=$('#bjogar');b.addEventListener('pointerdown',()=>{if(comArte()&&!indo){iniciar();sfx.toque();A2.aperta(true)}});for(const e of['pointerup','pointerleave','pointercancel'])b.addEventListener(e,()=>A2.aperta(false))}
 function entraMundo(){cena='mundo';document.body.classList.remove('arte');if(arte=='ok')A2.vai(null);N.vis=T.vis=true;N.x=-40;N.y=90;T.x=150;T.y=124;cam.x=cam.ax=66;cam.w=600;cam.h=deitado()?640:900;cam.wd=0;cam.fx=.5;cam.fy=null;for(const o of[N,T]){o.A.acao=null}if(S.criou)aventura();else criar();cam.s=0}
@@ -263,39 +263,101 @@ function entraMundo(){cena='mundo';document.body.classList.remove('arte');if(art
 let escutando=false;A2.aoSplash(()=>{if(cena=='peixe'&&!escutando&&!telaAberta)sfx.pingo()});A2.aoBuzinar(()=>sfx.buzina());
 // ele só fala enquanto está fora da água: espera o alto do pulo, fala e mergulha
 async function noAr(id,extra){const p=A2.X;while(p.seguro)await quadroNovo();p.pressa=true;if(p.e=='agua')p.espera=Math.min(p.espera,p.te+.05);await new Promise(r=>p.noAr=()=>{p.seguro=true;r()});extra?.();await diz(X,id);p.seguro=false;p.pressa=false}
-function tocaPeixe(x,y){const q=A2.ondePeixe();if(!q)return;if(Math.hypot(x-q[0],y-q[1])<q[2]*1.25&&q[3]||espera&&Math.abs(x-q[0])<q[2]*1.4){if(espera){const r=espera;espera=null;r('peixe');return}A2.estrelas(q[0],q[1],8);sfx.pop();return}if(!X.fala&&!N.fala&&!T.fala){sfx.pop();(x<W/2?N:T).toca('rir')}}
-let fase=0,volta=0;const irFase=i=>{fase=i;cena=FASES[i].cena;document.body.classList.add('arte');mostra(null);legenda('');cartao(null);A2.vai(cena)};
-async function abreFase(i){cala();espera=null;await passagem(()=>irFase(i));$('#topo').hidden=false;N.vis=T.vis=false;FASES[i].roda()}
+let alvosA=null;const toque=L=>new Promise(r=>alvosA={L,r}); // sem microfone: toca numa das coisas
+function tocaPeixe(x,y){if(alvosA){let b=null,bd=1e9;for(const a of alvosA.L){const[X0,Y0,k]=a.f(),d=Math.hypot(x-X0,y-Y0);if(d<bd&&d<Math.max(60,k*110)){bd=d;b=a}}if(b){const r=alvosA.r;alvosA=null;sfx.toque();r(b.id);return}}
+ if(cena=='mapa')return tocaMapa(x,y);const q=A2.ondePeixe();if(!q)return;if(Math.hypot(x-q[0],y-q[1])<q[2]*1.25&&q[3]||espera&&Math.abs(x-q[0])<q[2]*1.4){if(espera){const r=espera;espera=null;r('peixe');return}A2.estrelas(q[0],q[1],8);sfx.pop();if(!X.fala)X.toca(['gira','festa','sacode'][ib++%3]);return}if(!X.fala&&!N.fala&&!T.fala){sfx.pop();(x<W/2?N:T).toca(['rir','festa','oi'][ib++%3])}}
+let fase=0,volta=0,rodada=0;const irFase=i=>{fase=i;cena=FASES[i].cena;document.body.classList.add('arte');mostra(null);legenda('');cartao(null);A2.vai(cena)};
+async function abreFase(i){rodada++;cala();espera=null;alvosA=null;await passagem(()=>{MB(false);irFase(i)});$('#topo').hidden=false;N.vis=T.vis=false;FASES[i].roda()}
 // pergunta que se responde falando; sem microfone, um toque no monstrinho resolve
 async function pergunta(op){let z='toque';if(voz)z=await conversa(op);if(z=='toque'){diz(op.quem||T,op.pergunta,{pede:1});await new Promise(r=>espera=r);espera=null;cala();legenda('')}cartao(null);sfx.certo();return z}
 const brilhaX=()=>{const q=A2.ondePeixe();if(q)A2.estrelas(q[0],q[1],24);sfx.brilho()},todosPulam=()=>{N.toca('festa');T.toca('festa');X.toca('festa')};
-const fechaFase=()=>{S.fase=fase+1;guarda();legenda('');sfx.festa();$('#fim2').classList.toggle('ultima',fase==FASES.length-1);mostra('#fim2')};
+const fechaFase=()=>{S.fase=fase+1;guarda();legenda('');sfx.festa();if(fase<FASES.length-1){viagem(fase+1);return}$('#fim2').classList.toggle('ultima',true);mostra('#fim2')};
+const TW='todos';const todosFazem=g=>{for(const p of[N,T,X])p.toca(g)},paramDanca=()=>{for(const a of[A2.N,A2.T,A2.X])if(a?.acao=='danca')a.acao=null};
+const embaralha=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L};
+
+// ---------------------------------------------------------------- mapa: Noah e Teco andam até o próximo lugar
+let irJa=null;function tocaMapa(x,y){for(let i=0;i<FASES.length;i++){const[a,b,r]=A2.ondeLugar(i);if(Math.hypot(x-a,y-b)<r*1.3){if(i==irJa?.i)irJa.r();else if(i<(irJa?.i??0)){sfx.toque();abreFase(i)}else sfx.boing();return}}irJa?.r()}
+async function viagem(i){const r=++rodada,saiu=()=>r!=rodada;cala();espera=null;alvosA=null;await passagem(()=>{MB(false);cena='mapa';document.body.classList.add('arte');mostra(null);legenda('');cartao(null);$('#topo').hidden=false;N.vis=T.vis=false;A2.vai('mapa');A2.montaMapa(i-1,i)});if(saiu())return;await pausa(350);
+ let foi;const toca=new Promise(k=>irJa={i,r(){foi=true;k()}});if(i==1)await diz(T,'t_mapa');if(saiu())return;await pedeMic();
+ if(!foi){if(voz)await Promise.race([toca,solto(T,'t_vamos',2,{sinal:()=>foi||saiu()})]);else{diz(T,'t_anda');await Promise.race([toca,pausa(9000)])}}irJa=null;if(saiu())return;cala();legenda('');sfx.certo();
+ let pe=0;await A2.andaMapa(i,()=>{sfx.passo();if(pe++%2)sfx.pulo()});if(saiu())return;sfx.brilho();const[a,b]=A2.ondeLugar(i);A2.estrelas(a,b,16);await diz(T,'t_chega');if(saiu())return;A2.chegaPerto(i);sfx.vento();await pausa(420);abreFase(i)}
+
+// ---------------------------------------------------------------- minigame do peixe: bolhas mágicas
+// a criança escolhe: diz qualquer coisa que esteja nas bolhas
+async function qualquer(pergunta,L,brilho){let n=0,sil=0;const nomes=()=>L.map(o=>o.ob);await diz(T,pergunta,{pede:1});for(;;){pedido=nomes();const som=await ouve(sil>2?{espera:20000}:{maximo:3000});if(!voz)return null;
+  if(!som){if(++sil<3)await diz(T,'t_ouvi');if(sil<9)await diz(T,pergunta,{pede:1});continue}
+  let m=null,md=1e9;for(const o of L){const v=OUV.avalia(som,o.ob,nomes(),FIRME[S.firme]+.2*n);if(v.v=='certo'&&v.d<md){md=v.d;m=o}}registro.push({alvo:nomes().join('|'),v:m?'certo':'quase',ouviu:m?.ob});if(m)return m;
+  n++;sfx.boing();if(n>1||L.length==1){const o=L[0];brilho?.(o,1);await conversa({pergunta:'t_esta',alvo:o.ob,outras:nomes()});brilho?.(o,0);if(!voz)return null;return o}await diz(T,'t_quase1');await diz(T,pergunta,{pede:1})}}
+// faz barulho à vontade: quanto mais alto, mais acontece
+async function barulho(seg,f){if(!voz)return;if(!mic?.vivo())await religa();if(!voz)return;const fim=performance.now()+seg*1000;let ult=0;calaMusica(true);escutando=true;mostraMic('ouvindo');N.fala=1;N.mic=1;while(performance.now()<fim&&voz){await mic.escuta({espera:seg*1000,maximo:seg*1000,silencio:seg*1000,sinal:()=>performance.now()>fim||f.acabou?.(),nivel:v=>{micN+=(v-micN)*.5;$('#bmic').style.setProperty('--n',micN.toFixed(2));const a=performance.now();if(v>.16&&a-ult>130){ult=a;f(v)}}});if(f.acabou?.())break}N.fala=0;N.mic=0;micN=0;escutando=false;calaMusica(false);mostraMic(null)}
+async function saltaEm(o){const p=A2.X;while(p.e!='agua')await quadroNovo();p.mira=A2.ondeOb(o);p.mira[1]+=24*p.mira[2];p.espera=p.te+.04;await new Promise(r=>p.noAr=r)}
+const estoura=o=>{const[x,y,k]=A2.ondeOb(o);A2.explode(x,y,k*1.2);A2.estrelas(x,y,8);sfx.pop();sfx.splash();o.z=-1;const ob=o.ob;o.ob=null;o.al=0;A2.tira(o);if(ob){const c=A2.poe({n:'ob_'+ob,em:o.em,dx:o.dx,dy:o.dy,e:.72,z:-1});anima(1.1,k=>{c.dy=o.dy-120*Math.sin(k*2.2)+330*k*k;c.a=5*k;c.e=.72+.3*Math.sin(k*3);c.al=k>.85?(1-k)/.15:1}).then(()=>{A2.tira(c);sfx.pingo()})}};
+async function bolhas(){const A=A2.lugares,lug=i=>()=>{const L=A();return L.d?L.em([675,800,925][i],[232,196,232][i],.74):{x:W*[.18,.5,.82][i],y:H*[.300,.262,.300][i],k:W*.27/190}};const n=S.idade,ond=[embaralha(['bola','maca','sapato']),embaralha(['chapeu','balao','peixe'])];
+ MB(true,'bolhas');A2.X.baixo();await diz(T,'t_bolhas');for(const[w,nomes]of ond.entries()){if(w)await diz(X,'x_mais');const L=nomes.map((ob,i)=>{const o=A2.poe({ob,des:A2.D2.bolha,em:lug(i),e:.1,dy:420});setTimeout(()=>{sfx.pingo();anima(1,k=>{o.dy=420*(1-mola(k*.9));o.e=Math.min(1,.1+k*1.4);o.dx=26*Math.sin(k*9)*(1-k)})},i*300);return o});await pausa(1500);let q='t_bolha2';
+  while(L.length){let o=null;if(voz)o=await qualquer(q,L,(o,v)=>o.brilha=v);if(!o){diz(T,q,{pede:1});const id=await toque(L.map(z=>({id:z,f:()=>A2.ondeOb(z)})));o=id;cala();legenda('')}cartao(null);L.splice(L.indexOf(o),1);const nome=o.ob;await saltaEm(o);estoura(o);N.toca('festa');T.toca('oi');await diz(T,'w_'+nome);A2.X.baixo();q='t_mais'}
+  await pausa(300)}
+ // chuva de bolhas: vale qualquer som
+ const CH=Array.from({length:14},(_,i)=>{const x=.08+.84*((i*.618)%1),y=.14+.34*((i*.37)%1),o=A2.poe({des:A2.D2.bolha,solto:1,em:()=>({x:W*x,y:H*(y+.012*Math.sin(tempo*1.3+i)),k:(.22+.20*((i*.53)%1))*Math.min(W/420,H/620)*1.3}),e:0,dy:300,z:1});setTimeout(()=>anima(.9,k=>{o.e=Math.min(1,k*1.5);o.dy=300*(1-mola(k*.9))}),i*80);return o});await pausa(900);
+ if(voz){await diz(T,'t_barulho');const f=v=>{for(let i=0;i<(v>.5?2:1);i++){const o=CH.pop();if(o)estoura(o)}};f.acabou=()=>!CH.length;await barulho(8,f)}while(CH.length){estoura(CH.pop());await pausa(110)}todosPulam();await diz(X,'x_uau');A2.X.mira=null}
 async function praiaDoPeixe(){$('#topo').hidden=false;N.vis=T.vis=false;await pausa(500);await pedeMic();falouVolta=false;
  T.toca('oi');await Promise.all([diz(T,'t_olha'),pausa(700).then(()=>A2.N.faz('aponta'))]);await noAr('x_oi');N.toca('oi');T.toca('rir');await noAr('x_pula');await noAr('x_q');
  await pergunta({pergunta:'t_quebicho',alvo:'peixe',outras:['pato','bola','sapato'],aoErro(){T.toca('oi')}});
  A2.X.feliz=true;N.toca('festa');T.toca('festa');await noAr('x_ok',()=>{const q=A2.ondePeixe();A2.estrelas(q[0],q[1],26);sfx.brilho()});await pausa(250);
- await noAr('x_moch');const k=A2.mostraKombi();sfx.vento();await pausa(350);await diz(T,'t_kombi');await k;N.toca('rir');await noAr('x_tchau',()=>{N.toca('oi');T.toca('oi')});
- fechaFase()}
-// tela 3: o cachorrinho enterrou a pedra na areia
-async function telaCachorro(){await pausa(500);await pedeMic();T.toca('oi');await Promise.all([diz(T,'t_areia'),pausa(700).then(()=>N.toca('oi'))]);X.toca('festa');await diz(X,'c_oi');await diz(X,'c_q');
- await pergunta({pergunta:'t_quebicho',alvo:'cachorro',outras:['peixe','pato'],aoErro(){X.toca('festa')}});todosPulam();brilhaX();await diz(X,'c_ok');await pausa(200);await diz(X,'c_perdi');
- await pergunta({pergunta:'t_cava',alvo:'pedra',aoErro(){X.toca('festa')}});A2.desenterra();sfx.pop();X.toca('festa');await pausa(900);todosPulam();brilhaX();await diz(X,'c_ok2');await pausa(300);fechaFase()}
-// tela 4: a raposinha da floresta e o jardim
-async function telaFolha(){await pausa(500);await pedeMic();T.toca('oi');await Promise.all([diz(T,'t_mata'),pausa(600).then(()=>A2.N.faz('aponta'))]);X.toca('oi');await diz(X,'v_oi');
- await pergunta({pergunta:'t_rabo',alvo:'folha',outras:['flor'],aoErro(){X.toca('festa')}});todosPulam();brilhaX();await diz(X,'v_ok');await pausa(200);
- await pergunta({quem:X,pergunta:'v_flor',alvo:'flor',outras:['folha'],aoErro(){X.toca('festa')}});A2.floresce();sfx.brilho();for(let i=0;i<7;i++)setTimeout(()=>sfx.conta(i%5),i*220);await pausa(1700);todosPulam();await diz(X,'v_ok2');await pausa(400);fechaFase()}
-// tela 5: a raposinha de fogo acende a fogueira
-async function telaRaposa(){await pausa(500);await pedeMic();T.toca('oi');await Promise.all([diz(T,'t_frio'),pausa(500).then(()=>A2.N.faz('aponta'))]);X.toca('festa');await diz(X,'q_oi');
- await pergunta({pergunta:'t_quebicho',alvo:'raposa',outras:['cachorro','pato'],aoErro(){X.toca('festa')}});todosPulam();brilhaX();await diz(X,'q_ok');await pausa(200);
- await pergunta({quem:X,pergunta:'q_fogo',alvo:'fogo',aoErro(){X.toca('festa')}});A2.acendeFogo();sfx.vento();await pausa(900);todosPulam();sfx.brilho();await diz(X,'q_ok2');await pausa(400);fechaFase()}
-// tela 6: fase final. Os amigos chegam um de cada vez, cada palavra solta uma perna do elefante, e ele propõe o trava-língua
-async function arena(){await pausa(500);await pedeMic();T.toca('susto');await Promise.all([diz(T,'t_preso'),pausa(500).then(()=>A2.N.faz('aponta'))]);await diz(EL,'e_oi');await diz(T,'t_solta');
+ await noAr('x_moch');const k=A2.mostraKombi();sfx.vento();await pausa(350);await diz(T,'t_kombi');await k;N.toca('rir');A2.X.feliz=false;await bolhas();await noAr('x_tchau',()=>{N.toca('oi');T.toca('oi')});fechaFase()}
+
+// ---------------------------------------------------------------- minigame do cachorrinho: o brinquedo embaixo da concha
+const MB=(v,q='mini')=>{const c=document.body.classList;c.remove('mini','bolhas');if(v)c.add(q)};
+async function conchas(){MB(true);A2.murcha();A2.arruma(1);await pausa(1400);const COR=['azul','rosa','amarela'],n=S.idade,lug=s=>{const C=A2.lugares().m.conchas,i=Math.min(1,Math.floor(s)),f=s-i,a=C[i],b=C[i+1];return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,k:a.k}};
+ const H1=COR.map((cor,i)=>{const o=A2.poe({n:'cc_'+cor,cor2:cor,s:i,em(){return lug(this.s)},dy:-46,e:0,sombra:.55});setTimeout(()=>{sfx.pop();anima(.6,k=>o.e=mola(k))},i*180);return o});await pausa(900);
+ const abre2=async(o,v)=>{const d0=o.dy,a0=o.a;await anima(.32,k=>{o.dy=d0+((v?-175:-46)-d0)*k;o.a=a0+((v?-.42:0)-a0)*k});if(!v)sfx.toc()};
+ const RO=[['bola',2,.85],['maca',3,.68],['sapato',n?5:4,.52]];for(const[r,[ob,trocas,dur]]of RO.entries()){let o=H1[Math.floor(Math.random()*3)];const b=A2.poe({n:'ob_'+ob,em:()=>lug(o.s),dy:-34,e:0,sombra:.3,zy:-1});X.toca('gira');abre2(o,1);sfx.pop();anima(.4,k=>b.e=.62*mola(k));await diz(X,r?'c_rapido':'c_esconde');await pausa(300);await abre2(o,0);b.al=0;await pausa(250);A2.X.faz('danca');
+  let ant='';for(let i=0;i<trocas;i++){let a,q;do{a=Math.floor(Math.random()*3);q=(a+1+Math.floor(Math.random()*2))%3}while([a,q].sort().join()==ant);ant=[a,q].sort().join();const A=H1[a],Q=H1[q],s1=A.s,s2=Q.s;sfx.vento();A.zy=30;Q.zy=-30;await anima(dur,k=>{const e=k*k*(3-2*k),y=Math.sin(e*3.14);A.s=s1+(s2-s1)*e;Q.s=s2+(s1-s2)*e;A.dy=-46+34*y;Q.dy=-46-40*y;A.a=.10*Math.sin(k*12);Q.a=-A.a});A.s=s2;Q.s=s1;A.zy=Q.zy=0;A.a=Q.a=0;A.dy=Q.dy=-46;await pausa(90)}
+  paramDanca();const errou=async k=>{const z=H1.find(q=>q.cor2==k);if(!z||z==o)return;await abre2(z,1);const[x,y,e]=A2.ondeOb(z);A2.areiaVoa(x,y+90*e,e);sfx.boing();await pausa(350);await abre2(z,0)};
+  let z='toque';if(voz)z=await conversa({pergunta:'t_concha',alvo:o.cor2,outras:COR,falaOutra:'t_nada2',aoOutra:errou,aoErro(){X.toca('sacode')}});if(z=='toque'){diz(T,'t_concha',{pede:1});for(;;){const id=await toque(H1.map(h=>({id:h,f:()=>A2.ondeOb(h)})));if(id==o)break;await errou(id.cor2);diz(T,'t_nada2',{pede:1})}cala();legenda('')}
+  cartao(null);sfx.certo();b.al=1;abre2(o,1);await anima(.5,k=>{b.e=.62+.45*mola(k);b.dy=-34-30*Math.sin(k*3)});const[x,y]=A2.ondeOb(b);A2.estrelas(x,y,20);todosPulam();X.toca('gira');
+  if(voz){const z=await conversa({pergunta:'t_oque',alvo:ob});if(z!='toque')sfx.certo()}await diz(T,'w_'+ob);cartao(null);await anima(.7,k=>{b.dy=-64-620*k;b.a=6*k;b.e=1.07*(1-k*.7)});A2.tira(b);await abre2(o,0);if(r<2)await elogia()}
+ for(const h of H1)anima(.4,k=>h.e=1-k).then(()=>A2.tira(h));todosFazem('danca');A2.fogosArt();sfx.festa();await diz(X,'c_fim');paramDanca();A2.arruma(0);await pausa(1300)}
+async function telaCachorro(){await pausa(500);await pedeMic();T.toca('oi');await Promise.all([diz(T,'t_areia'),pausa(700).then(()=>N.toca('oi'))]);X.toca('gira');await diz(X,'c_oi');await diz(X,'c_q');
+ await pergunta({pergunta:'t_quebicho',alvo:'cachorro',outras:['peixe','pato'],aoErro(){X.toca('sacode')}});todosPulam();brilhaX();await diz(X,'c_ok');await pausa(200);await diz(X,'c_perdi');
+ await pergunta({pergunta:'t_cava',alvo:'pedra',aoErro(){X.toca('sacode')}});X.toca('cava');for(let i=0;i<4;i++){const q=A2.ondeAtor('b');A2.areiaVoa(q[0]-40*q[2],q[1],q[2]*1.2,9);sfx.vento();await pausa(280)}A2.X.acao=null;A2.desenterra();sfx.pop();X.toca('festa');await pausa(900);todosPulam();brilhaX();await diz(X,'c_ok2');await pausa(300);await conchas();fechaFase()}
+
+// ---------------------------------------------------------------- minigame da raposinha da floresta: flores que cantam
+async function jardim(){const L0=A2.lugares;MB(true);A2.arruma(1);await diz(X,'v_canta');ajudou.clear();const n=S.idade,NC=['rosa','amarela','azul','roxa'].slice(0,n?4:3),F=NC.map((cor2,i)=>{const o=A2.poe({des:A2.D2.flor,cor2,i,b:0,e:0,em(){const f=A2.lugares().m.flores2;if(NC.length==4)return f[i];const a=f[0],b=f[3],m=L0().d?0:.03*W;return{x:a.x+m+(b.x-a.x-2*m)*i/2,y:f[i%2].y,k:a.k*1.1}}});setTimeout(()=>{sfx.conta(i);anima(.8,k=>o.e=mola(k))},i*220);return o});await pausa(1300);
+ const canta=(o,d=.46)=>{sfx.flor(o.i);const[x,y,k]=A2.ondeOb(o);A2.faiscas(x,y-265*k,5,k*1.4);return anima(d,k=>o.b=Math.sin(k*3.14))};const R=[[2,3,3],[2,3,4],[3,4,5]][n];let ant=-1;
+ for(const[r,tam]of R.entries()){const seq=[];for(let i=0;i<tam;i++){let k;do k=Math.floor(Math.random()*F.length);while(k==ant);seq.push(k);ant=k}await diz(X,r?'v_mais':'v_c1');let ok=false,er=0;
+  while(!ok){await pausa(250);for(const k of seq){if(voz&&!n){canta(F[k],.85);await diz(T,'m_'+NC[k])}else await canta(F[k],n?.5:.62);await pausa(110)}
+   if(voz){ok=await falaCores(X,F,seq,NC,canta);if(ok)break;continue}
+   ok=true;diz(X,'v_c2',{pede:1});for(const k of seq){if(er>1)F[k].brilha=1;const id=await toque(F.map(o=>({id:o,f(){const[x,y,q]=A2.ondeOb(o);return[x,y-120*q,q]}})));F[k].brilha=0;cala();canta(id);if(id!=F[k]){ok=false;er++;sfx.boing();await pausa(500);break}}}
+  legenda('');cartao(null);await pausa(400);sfx.certo();for(const o of F)anima(.7,k=>o.b=Math.sin(k*3.14));todosPulam();if(r<R.length-1)await elogia()}
+ // a festa: as flores tocam sozinhas e todo mundo dança
+ todosFazem('danca');A2.fogosArt();const fala=diz(X,'v_festa');for(const k of[0,1,2,1,0,2,1,2,0,1,2,0]){canta(F[k%F.length],.34);await pausa(270)}await fala;paramDanca();for(const o of F)anima(.4,k=>o.e=1-k).then(()=>A2.tira(o));A2.arruma(0);await pausa(1300)}
+async function telaFolha(){await pausa(500);await pedeMic();T.toca('oi');await Promise.all([diz(T,'t_mata'),pausa(600).then(()=>A2.N.faz('aponta'))]);X.toca('gira');await diz(X,'v_oi');
+ await pergunta({pergunta:'t_rabo',alvo:'folha',outras:['flor'],aoErro(){X.toca('sacode')}});todosPulam();brilhaX();await diz(X,'v_ok');await pausa(200);
+ await pergunta({quem:X,pergunta:'v_flor',alvo:'flor',outras:['folha'],aoErro(){X.toca('sacode')}});A2.floresce();sfx.brilho();for(let i=0;i<7;i++)setTimeout(()=>sfx.conta(i%5),i*220);await pausa(1700);todosPulam();await diz(X,'v_ok2');await pausa(300);A2.murcha();await jardim();fechaFase()}
+
+// ---------------------------------------------------------------- minigame da raposa de fogo: tochas no escuro
+async function tochas(){MB(true);A2.arruma(1);await diz(X,'q_escuro');const n=S.idade,obs=embaralha(['cogumelo','bola','chapeu','balao']).slice(0,n?4:3),TO=obs.map((ob,i)=>{const o=A2.poe({des:A2.D2.tocha,i,f:0,e:0,ob,em(){const q=A2.lugares().m.tochas;if(obs.length==4)return q[i];const a=q[0],b=q[3];return{x:a.x+(b.x-a.x)*i/2,y:q[i%2].y,k:a.k*1.1}}});setTimeout(()=>{sfx.toc();anima(.5,k=>o.e=mola(k))},i*160);return o});await pausa(800);
+ for(const[i,o]of[...TO].reverse().entries()){await pergunta({quem:X,pergunta:i?'q_outra':'q_fala',alvo:'fogo',aoErro(){X.toca('sacode')}});X.toca('sopra');await pausa(480);sfx.vento();const de=A2.ondeAtor('b'),b=A2.poe({n:'bolaF',solto:1,x:0,y:0,k:de[2]*.7,z:1,em(){return{x:this.x,y:this.y,k:this.k}}}),x0=de[0]-70*de[2],y0=de[1]-105*de[2],ate=A2.ondeOb(o),x1=ate[0],y1=ate[1]-165*ate[2];await anima(.62,k=>{b.x=x0+(x1-x0)*k;b.y=y0+(y1-y0)*k-150*de[2]*Math.sin(k*3.14);b.a=k*9;b.ex=1.25;A2.faiscas(b.x,b.y,1,de[2])});A2.tira(b);
+  o.f=.01;sfx.pop();sfx.brilho();A2.explodeFogo(x1,y1,ate[2]);A2.luzDaNoite(()=>{const q=A2.ondeOb(o);return[q[0],q[1]-190*q[2],270*q[2]]});const c=A2.poe({n:'ob_'+o.ob,em:o.em,dy:-150,e:0,z:1});await anima(.75,k=>{c.dy=-150-155*mola(k);c.e=.70*mola(k);c.a=.12*Math.sin(k*14)*(1-k)});c.passo=(z,dt)=>{z.dy=-305+7*Math.sin(z.t*2.4);z.a=.07*Math.sin(z.t*1.9)};N.toca('festa');
+  if(voz){await conversa({pergunta:'t_sombra',alvo:o.ob,outras:obs,aoErro(){T.toca('olha')}});sfx.certo()}cartao(null);const q=A2.ondeOb(c);A2.estrelas(q[0],q[1],14);T.toca('festa');await diz(T,FALAS['w_'+o.ob]?'w_'+o.ob:'m_'+o.ob);if(i<TO.length-1)await pausa(150)}
+ todosFazem('danca');A2.fogosArt();sfx.festa();await diz(X,'q_fim');paramDanca();for(const o of TO)anima(.5,k=>o.e=1-k);await pausa(500);A2.limpaObs();A2.arruma(0);await pausa(1200)}
+async function telaRaposa(){await pausa(500);await pedeMic();T.toca('oi');A2.escurece();sfx.vento();await Promise.all([diz(T,'t_frio'),pausa(500).then(()=>A2.N.faz('aponta'))]);X.toca('gira');await diz(X,'q_oi');
+ await pergunta({pergunta:'t_quebicho',alvo:'raposa',outras:['cachorro','pato'],aoErro(){X.toca('sacode')}});todosPulam();brilhaX();await diz(X,'q_ok');await pausa(200);await tochas();
+ await pergunta({quem:X,pergunta:'q_fogo',alvo:'fogo',aoErro(){X.toca('sacode')}});X.toca('sopra');await pausa(480);A2.acendeFogo();A2.clareia();sfx.vento();await pausa(900);todosPulam();sfx.brilho();await diz(X,'q_ok2');await pausa(400);fechaFase()}
+
+// ---------------------------------------------------------------- fase final. Os amigos soltam as cordas, o elefante brinca de bola e propõe o trava-língua
+async function bolaNoAlto(){await diz(EL,'e_brinca');const tr=()=>{const l=A2.ondeAtor('e'),r=62*l[2];return{x:Math.max(r+6,l[0]-318*l[2]),y:l[1]-500*l[2],k:l[2]*1.02}},b=A2.poe({n:'ob_bola',solto:1,em:tr,dy:-700,e:1,z:1}),vezes=S.idade?6:5;let alto=0;
+ const cai2=d=>anima(d,k=>{b.dy=-alto*(1-k*k);b.a+=.05}),flutua=()=>{b.passo=z=>{z.dy=-14*Math.abs(Math.sin(z.t*2.2));z.a+=.02}};alto=700;await cai2(1.1);sfx.boing();flutua();
+ for(let i=0;i<vezes;i++){await pergunta({quem:EL,pergunta:i?(i%2?'e_alto':'e_bola'):'e_bola',alvo:'bola',aoErro(){T.toca('oi')}});EL.toca('chuta');await pausa(250);b.passo=null;sfx.boing();sfx.conta(i);const q=A2.ondeOb(b);A2.estrelas(q[0],q[1],8+3*i);const h=[260,330,400,480,560,640][i]*(A2.lugares().d?.62:.8),ult=i==vezes-1;N.toca('festa');T.toca('festa');
+  if(ult){sfx.vento();await anima(.8,k=>{b.dy=-1500*k;b.a+=.3;b.e=1-.5*k})}else{await anima(.55,k=>{b.dy=-h*Math.sin(k*1.57);b.a+=.14});alto=h;await cai2(.75);flutua()}}
+ A2.tira(b);A2.fogosArt();sfx.festa();todosPulam();EL.toca('festa');await diz(EL,'e_ceu');await pausa(500)}
+async function arena(){await pausa(500);await pedeMic();T.toca('olha');await Promise.all([diz(T,'t_preso'),pausa(500).then(()=>A2.N.faz('aponta'))]);await diz(EL,'e_oi');await diz(T,'t_solta');
  const L=[['peixe','t_quem','peixe'],['cachorro','t_quem','cachorro'],['folha','t_rabo2','folha'],['raposa','t_quem','raposa']];
- for(const[i,[q,f,alvo]]of L.entries()){sfx.pop();A2.amigo(q);X.toca('festa');await pausa(700);await pergunta({pergunta:f,alvo,outras:L.map(l=>l[2]).filter(k=>k!=alvo),aoErro(){X.toca('festa')}});A2.solta(i);sfx.vento();X.toca('festa');N.toca('festa');await pausa(800);
+ for(const[i,[q,f,alvo]]of L.entries()){sfx.pop();A2.amigo(q);X.toca('gira');await pausa(700);await pergunta({pergunta:f,alvo,outras:L.map(l=>l[2]).filter(k=>k!=alvo),aoErro(){X.toca('sacode')}});A2.solta(i);sfx.vento();X.toca('festa');N.toca('festa');await pausa(800);
   if(i==1)await diz(EL,'e_bom');else if(i<3)await elogia();sfx.pop();A2.amigo(null);await pausa(500)}
- A2.focaElefante(true);A2.E.feliz=true;EL.toca('festa');todosPulam();brilhaX();await diz(EL,'e_ok');A2.E.feliz=false;await pausa(200);await diz(EL,'e_desafio');
+ A2.focaElefante(true);A2.E.feliz=true;EL.toca('festa');todosPulam();brilhaX();await diz(EL,'e_ok');A2.E.feliz=false;await pausa(200);await bolaNoAlto();await diz(EL,'e_desafio');
  for(const[i,l]of[...'abc'].entries()){const k='f'+S.idade+l;if(i==2)await diz(EL,'e_4');if(voz)cartao(k);const z=await pergunta({quem:EL,pergunta:k,alvo:k});brilhaX();N.toca(i==2?'festa':'oi');T.toca(i==2?'festa':'oi');if(i<2&&z!='ajuda')await diz(EL,'e_boa'+(i+1));else await pausa(400)}
- A2.E.feliz=true;EL.toca('festa');todosPulam();sfx.festa();for(let i=0;i<9;i++)setTimeout(()=>{if(cena=='elefante')A2.estrelas(W*(.1+.8*Math.random()),H*(.12+.45*Math.random()),14)},i*230);await diz(EL,'e_fim');
+ A2.E.feliz=true;EL.toca('festa');todosFazem('danca');sfx.festa();A2.fogosArt();setTimeout(()=>A2.fogosArt(),1500);await diz(EL,'e_fim');paramDanca();
  // as palavras em que a criança precisou de ajuda voltam no fim, sem pressa
  if(voz&&S.treino.length){await diz(T,'t_treino');for(const k of S.treino.slice(0,3)){const v=await conversa({quem:k[0]=='f'&&k.length==3?EL:T,pergunta:FALAS['m_'+k]?'m_'+k:k,alvo:k});if(v=='toque')break;if(v=='certo'){tiraTreino(k);sfx.certo();N.toca('festa');await elogia()}}cartao(null);await diz(T,'t_treinou')}
  await diz(T,'t_fim3');fechaFase()}
@@ -346,4 +408,4 @@ $('#bdenovo').onclick=()=>{S.etapa=0;S.amigos=[];guarda();trilha();sfx.festa();$
 
 tamanho();veste();for(const k in B)B[k].vis=false;titulo();A2.monta($('#arte')).then(()=>{arte='ok';A2.tam(W,H,D);if(cena=='titulo')titulo()}).catch(e=>{arte='sem';console.warn('arte',e)});document.fonts?.load('800 40px Baloo','NOAHWRLD').finally(()=>{fonteOk=true;CP.fazLogo();trilha()});requestAnimationFrame(laco);
 // para os testes automáticos: onde está cada alvo na tela
-window.__alvoCerto=()=>certa;window.__nw={get s(){return{cena,etapa:S.etapa,espera:!!espera,voz,ouvindo:$('#bmic').className=='ouvindo'&&!$('#bmic').hidden,dormindo:$('#bmic').className=='espera'&&!$('#bmic').hidden,treino:S.treino,registro,pedido,fase,alvos:alvos.map(a=>({id:a.id,x:X2(a.x),y:Y2(a.y),r:a.r*vis.s})),andando:!!andando&&!N.dst,ultima:ultima?.[1],fps:1000/med,passoRef,fim:!$('#fim').hidden,fim2:!$('#fim2').hidden,peixe:comArte()?A2.ondePeixe():null,arte}}};
+window.__alvoCerto=()=>certa;window.__nw={get s(){return{cena,etapa:S.etapa,espera:!!espera,voz,ouvindo:$('#bmic').className=='ouvindo'&&!$('#bmic').hidden,dormindo:$('#bmic').className=='espera'&&!$('#bmic').hidden,treino:S.treino,alvosA:alvosA?.L.map(a=>[...a.f(),a.id.brilha?1:0]),registro,pedido,fase,alvos:alvos.map(a=>({id:a.id,x:X2(a.x),y:Y2(a.y),r:a.r*vis.s})),andando:!!andando&&!N.dst,ultima:ultima?.[1],fps:1000/med,passoRef,fim:!$('#fim').hidden,fim2:!$('#fim2').hidden,peixe:comArte()?A2.ondePeixe():null,arte}}};

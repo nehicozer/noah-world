@@ -45,7 +45,7 @@ function ANDAR(q,f,w,k,alt=1){const m=(a,b)=>a+(b-a)*w,u=((f%1)+1)%1,s=S(6.2832*
  for(const[P,g]of[[q.pe,1],[q.pd,-1]]){const z=Math.max(0,g*s);P[1]-=w*le*z;P[0]+=w*(av*g*c+R*30*s)}
  for(const[B,l]of[[q.be,-1],[q.bd,1]]){if(k=='G'){B[0]+=w*l*2;B[2]+=w*(18*l*c);B[3]+=w*(-10-8*l*c)}else{const v=k=='D'?14*S(12.566*u+.8):5*s*l;B[0]+=w*l*10;B[1]-=w*(14+v*.5);B[2]+=w*l*40;B[3]-=w*(50+v)}}q.frente=0}
 export class Ator{constructor(k){this.k=k;this.R={x:0,y:0,sq:0,frente:0,vira:0,zanga:0,sob:0,triste:0,bico:0,...(k=='N'?RN:k=='T'?RT:RB[k])};this.v={};this.val={};this.t=rnd(0,9);this.px=this.t+1.5;this.po=this.t+1;this.ol=[-.2,0];this.acao=null;this.boca=0;this.voz=0;this.mt={}}
- tocar(a){if(ACOES[a].so&&!ACOES[a].so.includes(this.k))return;this.acao=a;this.ta=0}
+ tocar(a){if(!ACOES[a])return;if(ACOES[a].so&&!ACOES[a].so.includes(this.k))return;this.acao=a;this.ta=0}
  passo(dt){dt=Math.min(dt,.05);this.t+=dt;const t=this.t,R=this.R,p={};for(const k in R)p[k]=Array.isArray(R[k])?[...R[k]]:R[k];
   const r=S(t*2);p.resp+=3*r;p.hy+=2.6*S(t*2-.5);p.sq+=.008*r;p.hx+=7*S(t*.9);p.inc+=.020*S(t*.9);p.cab+=.034*S(t*.9-.8);for(const b of[p.be,p.bd]){b[2]+=3*S(t*1.5+b[0]);b[3]+=2.6*r}
   if(t>this.po){this.po=t+rnd(1.4,3.4);this.ol=Math.random()<.5?[R.ox,0]:[rnd(-.6,.6),rnd(-.3,.35)]}if(this.alvo)this.ol=this.alvo;if(!this.acao||this.acao=='falar'){p.ox=this.ol[0];p.oy=this.ol[1];p.gx+=this.ol[0]*1.2;p.cab+=this.ol[0]*.03}
