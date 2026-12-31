@@ -7,7 +7,7 @@ const gira=(o,px,py,a,w)=>{if(!w||!a)return;a*=w;const c=Math.cos(a),s=S(a),x=o[
 
 // ------------------------------------------------ atores
 // Cada um é um corpo com cabeça, braço e rabo soltos. As peças têm mola: chegam atrasadas, passam um pouco e voltam
-class Ator{constructor(d){Object.assign(this,{t:Math.random()*9,fala:0,nivel:0,acao:null,ta:0,pisca:0,prox:1.5,pulo:0,sq:0,vs:0,rot:0,ox:0,oy:0,vira:1,vv:1,inc:0,passoF:0,cR:0,cV:0,bR:0,bV:0,rR:0,rV:0,vida:1.5+Math.random()*2,lx:0,vx:0,anima:1},d)}
+class Ator{constructor(d){Object.assign(this,{t:Math.random()*9,fala:0,nivel:0,acao:null,ta:0,pisca:0,prox:1.5,pulo:0,sq:0,vs:0,rot:0,ox:0,oy:0,vira:1,vv:1,inc:0,passoF:0,cR:0,cV:0,bR:0,bV:0,rR:0,rV:0,vida:1.5+Math.random()*2,lx:0,vx:0,anima:1,op0:1},d)}
  faz(a,op){this.acao=a;this.ta=0;this.op=op||{};if(a=='boing')this.vs=-2.2;if(a=='gira')this.g0=this.vira}
  // anda até um deslocamento (em unidades da arte), com passo de verdade
  corre(x,v=300){return new Promise(ok=>{this.alvo={x,v,ok}})}
@@ -29,7 +29,7 @@ class Ator{constructor(d){Object.assign(this,{t:Math.random()*9,fala:0,nivel:0,a
   if(this.fala)this.sq+=(this.nivel-.25)*.035*this.anima;
   if(!this.fala&&!a&&!this.alvo&&!this.vm&&this.anima){this.vida-=dt;if(this.vida<0){this.vida=2.6+Math.random()*3.4;this.solo()}}
   // molas das peças
-  const mola2=(x,w,tg,k,c)=>{for(let i=0;i<2;i++){this[w]+=((tg-this[x])*k-this[w]*c)*dt/2;this[x]+=this[w]*dt/2}},ace=(this.rot-(this.r0||0))/Math.max(dt,.004);this.r0=this.rot;
+  const mola2=(x,w,tg,k,c)=>{for(let i=0;i<2;i++){this[w]+=((tg-this[x])*k-this[w]*c)*dt/2;this[x]+=this[w]*dt/2}if(!isFinite(this[x])||!isFinite(this[w]))this[x]=this[w]=0},ace=(this.rot-(this.r0||0))/Math.max(dt,.004);this.r0=this.rot;
   mola2('cR','cV',(this.giroCab?.()||0)-this.rot*.45-this.inc*.5-this.vs*.05,150,11);mola2('bR','bV',(this.giroBr?.()||0)+(and>.02?.22*S(this.passoF*PI*2):0)+this.vs*.10,170,10)}
  // o que cada um faz sozinho
  solo(){const L=this.manias||['olha','pulinho'],m=L[Math.floor(Math.random()*L.length)];this.op0=Math.random()<.5?1:-1;if(m=='passeio')this.op0=this.lado||1;if(m=='pulinho'){this.vezes=1;this.faz('pula')}else if(m=='passeio'){const d=(this.passeio||70)*this.op0;this.corre(d,340).then(()=>this.corre(0,340)).then(()=>this.vira=1)}else this.faz(m)}
