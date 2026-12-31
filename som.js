@@ -28,6 +28,7 @@ export const sfx={
  vez(){tom(880,{d:.08,p:.22});tom(1175,{t:.09,d:.12,p:.22})},ouvi(){tom(1175,{d:.07,p:.14,ate:980})},
  toque(){tom(620,{d:.09,p:.25,ate:900})},pop(){tom(300,{d:.12,p:.4,ate:1100});ruido({d:.06,p:.12,f:3000})},boing(){tom(220,{d:.32,p:.35,ate:420,tipo:'triangle'});tom(420,{t:.12,d:.3,p:.25,ate:240,tipo:'triangle'})},
  certo(){[72,76,79,84].forEach((n,i)=>marimba(n,i*.08,.34))},festa(){[72,76,79,84,79,84,88].forEach((n,i)=>marimba(n,i*.11,.34));ruido({t:.5,d:.7,p:.06,f:6000,q:.6})},
+ trim(){for(const q of[0,.17]){tom(2640,{t:q,d:.34,p:.2});tom(3960,{t:q,d:.2,p:.09})}},corrente(){ruido({d:.03,p:.05,f:2400,q:2})},
  passo(){ruido({d:.05,p:.05,f:700,q:1.4})},pulo(){tom(260,{d:.12,p:.06,ate:420})},vento(){ruido({d:.42,p:.3,f:500,ate:2600,q:1.2})},
  toc(){tom(760,{d:.07,p:.6,ate:520,tipo:'triangle'});ruido({d:.03,p:.4,f:1800})},brilho(){[84,88,91,96].forEach((n,i)=>tom(nota(n),{t:i*.05,d:.35,p:.12}))},
  piu(){tom(1900,{d:.09,p:.3,ate:3100});tom(3000,{t:.1,d:.16,p:.3,ate:1700})},pingo(){ruido({d:.3,p:.13,f:900,ate:2900,q:.7});tom(520,{d:.14,p:.08,ate:1300})},buzina(){for(const f of[415,523])tom(f,{d:.2,p:.13,tipo:'square',a:.02})},splash(){ruido({d:.4,p:.3,f:900,ate:3200,q:.7});tom(500,{d:.2,p:.2,ate:1400})},

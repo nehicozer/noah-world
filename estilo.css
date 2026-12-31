@@ -49,3 +49,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* os quatro sons da história */
 #sons{display:none;gap:2px;padding:4px 7px;border-radius:99px;background:rgba(255,248,230,.88);border:3px solid var(--tr);pointer-events:none!important}.arte #sons{display:flex}#sons canvas{width:clamp(30px,8vmin,46px);height:clamp(30px,8vmin,46px);display:block;filter:grayscale(1) brightness(.75);opacity:.35;transition:filter .3s,opacity .3s}#sons .tem{filter:none;opacity:1}#sons .novo{animation:sompula .7s cubic-bezier(.3,1.6,.5,1)}@keyframes sompula{0%{transform:scale(.2)}50%{transform:scale(1.7)}100%{transform:scale(1)}}
+
+/* modo de testes: some antes do lançamento */
+#bteste,#bmapa{padding:9px 16px;border-radius:99px;background:rgba(255,248,230,.88);border:3px solid var(--tr);font-size:16px;line-height:1;pointer-events:auto}#bteste{position:fixed;left:12px;bottom:calc(12px + var(--b))}#bmapa{margin:2px auto 0 8px}

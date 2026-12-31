@@ -217,4 +217,5 @@ t_qpedra:'Debaixo de qual pedra? Fala a cor!',
 v_poder:'Eu tenho o poder das plantas! Fala flor, que eu faço nascer!',
 q_poder:'Eu tenho o poder do fogo! Fala fogo, que eu acendo as tochas!',
 e_poder:'Eu tenho a tromba mais forte da ilha! Vamos acertar o sino com a bola?',
+t_bici:'Vamos de bicicleta? Eu vou na garupa!',
 };
