@@ -1,0 +1,24 @@
+// Pincel dos mapas: pinceladas de tinta, manchas de borda macia, barranco com altura e sombras no chão
+import {usa,ctx,cheio,pincel,elip,traco} from './base.js';
+export const sorteio=r=>()=>(r=(r*16807)%2147483647)/2147483647;
+const PI=Math.PI,rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
+export const tom=(h,a)=>{const[r,g,b]=rgb(h);return`rgba(${r},${g},${b},${a})`};
+// uma pincelada: um risco cheio e dois fiapos de cerda ao lado
+export function cerda(x,y,a,L,w,h,al){const c=Math.cos(a),s=Math.sin(a),p=(u,v)=>[x+u*c-v*s,y+u*s+v*c],r=(v,l,z,o)=>pincel(...p(-l/2,v),...p(0,v-L*.10),...p(l/2,v),z,tom(h,o),.25,.1);r(0,L,w,al);r(w*.62,L*.72,w*.26,al*.8);r(-w*.66,L*.6,w*.2,al*.7)}
+export function pinceladas(rn,n,[x,y,w,h],cores,{L=70,g=14,a=0,va=.35,al=.3}={}){for(let i=0;i<n;i++)cerda(x+rn()*w,y+rn()*h,a+(rn()-.5)*va,L*(.6+.8*rn()),g*(.6+.8*rn()),cores[rn()*cores.length|0],al*(.6+.7*rn()))}
+// região de cor com a borda pintada a pincel, sem recorte duro
+export function regiao(rn,x,y,a,b,cor,claro,escuro,capim){const c=ctx();c.save();c.translate(x,y);c.scale(1,b/a);const g=c.createRadialGradient(0,0,a*.55,0,0,a*1.06);g.addColorStop(0,tom(cor,1));g.addColorStop(.62,tom(cor,.94));g.addColorStop(1,tom(cor,0));c.fillStyle=g;c.beginPath();c.arc(0,0,a*1.06,0,7);c.fill();c.restore();
+ for(let i=0;i<46;i++){const z=i/46*2*PI+rn()*.1,e=.86+.16*rn();cerda(x+Math.cos(z)*a*e,y+Math.sin(z)*b*e,Math.atan2(Math.cos(z)*b,-Math.sin(z)*a),60+50*rn(),15+12*rn(),cor,.5)}
+ for(let i=0;i<70;i++){const z=rn()*2*PI,e=Math.sqrt(rn())*.9,X=x+Math.cos(z)*a*e,Y=y+Math.sin(z)*b*e;cerda(X,Y,(rn()-.5)*.5,40+56*rn(),8+10*rn(),(Y-y)/b+(X-x)/a*.5+rn()*.9<.35?claro:escuro,.26)}
+ if(capim)for(let i=0;i<34;i++){const z=rn()*2*PI,e=Math.sqrt(rn())*.95;tufo(x+Math.cos(z)*a*e,y+Math.sin(z)*b*e,.8+.5*rn(),escuro,claro)}else for(let i=0;i<60;i++){const z=rn()*2*PI,e=Math.sqrt(rn())*.95,r=1.6+2.4*rn();cheio(elip(x+Math.cos(z)*a*e,y+Math.sin(z)*b*e,r*1.3,r),tom(i%2?escuro:claro,.75))}}
+export function tufo(x,y,e,esc,cla){for(const[d,h,k]of[[-8,-13,esc],[8,-12,esc],[-3,-19,esc],[4,-17,cla]])pincel(x+d*.3*e,y,x+d*.4*e,y+h*.6*e,x+d*e,y+h*e,5*e,tom(k,.85),.8,.05)}
+// ilha com altura: o barranco aparece embaixo e a luz vem do alto, pela esquerda
+export function barranco(p,h,cor,esc,ct,beira){const c=ctx();c.lineJoin='round';c.save();c.translate(0,h);c.lineWidth=44;c.strokeStyle=ct;c.stroke(p);c.restore();for(let i=h;i>=0;i-=2){c.save();c.translate(0,i);c.lineWidth=35;c.strokeStyle=i>h*.55?esc:cor;c.stroke(p);c.restore()}c.lineWidth=35;c.strokeStyle=beira;c.stroke(p)}
+export function luzIlha(p,w,h,som){const c=ctx();c.save();c.clip(p);const g=c.createLinearGradient(w*.15,h*.1,w*.85,h*.95);g.addColorStop(0,'rgba(255,248,190,.34)');g.addColorStop(.45,'rgba(255,248,190,0)');g.addColorStop(.6,tom(som,0));g.addColorStop(1,tom(som,.13));c.fillStyle=g;c.fillRect(0,0,w,h);for(const[l,a]of[[64,.07],[44,.08],[24,.10]]){c.lineWidth=l;c.strokeStyle=tom(som,a);c.stroke(p)}c.restore()}
+export function caminho(rn,T,ct,esc,meio,cla,som,pedra){const c=ctx(),q=new Path2D();T.forEach((v,i)=>i?q.lineTo(...v):q.moveTo(...v));c.lineCap=c.lineJoin='round';c.save();c.translate(4,11);for(const[l,a]of[[66,.10],[56,.16]]){c.lineWidth=l;c.strokeStyle=tom(som,a);c.stroke(q)}c.restore();for(const[l,k]of[[52,ct],[43,esc],[33,meio]]){c.lineWidth=l;c.strokeStyle=k;c.stroke(q)}
+ for(let i=1;i<T.length-1;i++){const[x,y]=T[i],a=Math.atan2(T[i+1][1]-T[i-1][1],T[i+1][0]-T[i-1][0]),v=(rn()-.5)*24,nx=-Math.sin(a),ny=Math.cos(a);cerda(x+nx*v,y+ny*v,a,26+22*rn(),5+5*rn(),v<2?cla:esc,.5);if(i%4==2){const w=(i%8==2?-1:1)*(6+5*rn());cheio(elip(x+nx*w,y+ny*w+2,5.6,4.2),tom(som,.3));cheio(elip(x+nx*w,y+ny*w,5.4,4),pedra)}}}
+export function chaoSombra(x,y,a,som){const c=ctx();c.save();c.translate(x+a*.34,y+2);c.scale(1,.3);const g=c.createRadialGradient(0,0,0,0,0,a);g.addColorStop(0,tom(som,.42));g.addColorStop(.6,tom(som,.26));g.addColorStop(1,tom(som,0));c.fillStyle=g;c.beginPath();c.arc(0,0,a,0,7);c.fill();c.restore()}
+// ondas do mar: uma crista clara com a sombra embaixo
+export function onda(x,y,e,al){pincel(x-26*e,y+5,x-10*e,y-7*e,x+2,y+4,7*e,`rgba(12,92,170,${al*.5})`,.1,.1);pincel(x-26*e,y,x-10*e,y-12*e,x,y,5*e,`rgba(255,255,255,${al})`,.1,.3);pincel(x,y,x+11*e,y-11*e,x+28*e,y,5*e,`rgba(255,255,255,${al})`,.3,.1)}
+// objetos do mapa num papel à parte: assim as pinceladas de luz e sombra caem só em cima deles
+export function pintaObjetos(rn,w,h,s,desenha,som){const c=ctx(),o=document.createElement('canvas');o.width=c.canvas.width;o.height=c.canvas.height;const k=o.getContext('2d');k.scale(s,s);usa(k);desenha();k.globalCompositeOperation='source-atop';for(let i=0;i<1500;i++){const x=rn()*w,y=rn()*h,z=i%2;cerda(x,y,-.9+(rn()-.5)*.8,18+22*rn(),5+6*rn(),z?'#fffbd8':som,z?.17:.12)}usa(c);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(o,0,0);c.restore()}

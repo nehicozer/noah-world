@@ -1,5 +1,5 @@
 // Cenas feitas com a arte do Neto: capa, praia, floresta e arena. Aqui mora o movimento; o roteiro fica em jogo.js
-import {Palco} from './palco.js';import {TEX,MP,mapa,trilhaDe} from './pecas.js';import {usa} from './base.js';import {TEXB,RODA,PEDAL,BANCO,GUIDAO,perna} from './bici.js';import {MON} from './monstros.js';import {TEX2,MP2,mapa2} from './pecas2.js';
+import {Palco} from './palco.js';import {TEX,MP,mapa,trilhaDe} from './pecas.js';import {usa} from './base.js';import {TEXB,RODA,PEDAL,BANCO,GUIDAO,perna,braco} from './bici.js';import {MON} from './monstros.js';import {TEX2,MP2,mapa2} from './pecas2.js';
 const S=Math.sin,PI=Math.PI,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const mola=t=>t<=0?0:1-Math.exp(-6*t)*Math.cos(t*13);
 let P=null,W=1,H=1,D=1,t=0,L=null,pt=[];export let pronto=false;
@@ -259,12 +259,12 @@ function quadroMapa(dt){const m2=mp.cap,n='mapa_'+L.q,E=.5*Math.min(2,Math.max(1
 function bicicleta(m,dt,X,Y,k){m.gi+=dt*m.vel*7.5;const g=m.gi,lv=Math.abs(m.lv)<.3?.3*Math.sign(m.lv||1):m.lv,a=m.inc+.018*S(t*2.1)*(1-m.vel),qu=(5*Math.abs(S(g*1.0))+3*S(g*2.3))*m.vel,c=Math.cos(a),s=S(a),n=m.n,te=m.te;P.fig('sombra',X,Y,k*2.0,0,{a:.5},k*.26);
  const G=(x,y,o)=>{const X0=x*c-y*s,Y0=x*s+y*c;o[0]=X+X0*k*lv;o[1]=Y+(Y0-qu)*k},fig=(nm,x0,y0,r=0,z=1,op={})=>{const cs=Math.cos(r),sn=S(r);P.des(nm,(x,y,o)=>{x*=z;y*=z;G(x0+x*cs-y*sn,y0+x*sn+y*cs,o)},op)};
  // membro preso por uma ponta: (px,py) é a articulação dentro do desenho
- const osso=(nm,x0,y0,r,px,py)=>{const cs=Math.cos(r),sn=S(r);P.des(nm,(x,y,o)=>{x-=px;y-=py;G(x0+x*cs-y*sn,y0+x*sn+y*cs,o)})},pe=f=>{const z=g+f,p=[PEDAL[0]+42*S(z),PEDAL[1]+42*Math.cos(z)],q=[BANCO[0]+14,BANCO[1]-14],l=perna(q,[p[0]-14,p[1]-14]);return{pedal:()=>osso('bi_ped',PEDAL[0],PEDAL[1],-z,0,-0),perna(){osso('bi_canela',l.j[0],l.j[1],l.k,-14,-75);osso('bi_coxa',q[0],q[1],l.c,0,-55)}}},A=pe(PI),B=pe(0);
+ const osso=(nm,x0,y0,r,px,py)=>{const cs=Math.cos(r),sn=S(r);P.des(nm,(x,y,o)=>{x-=px;y-=py;G(x0+x*cs-y*sn,y0+x*sn+y*cs,o)})},pe=f=>{const z=-(g+f),p=[PEDAL[0]+42*S(z),PEDAL[1]+42*Math.cos(z)],q=[BANCO[0]+14,BANCO[1]-14],l=perna(q,[p[0]-14,p[1]-14]);return{pedal:()=>osso('bi_ped',PEDAL[0],PEDAL[1],-z,0,-0),perna(){osso('bi_canela',l.j[0],l.j[1],l.k,-14,-75);osso('bi_coxa',q[0],q[1],l.c,0,-55)}}},A=pe(PI),B=pe(0);
  A.pedal();A.perna();for(const[x,y]of RODA)fig('bi_roda',x,y,g*1.3);fig("bi_quadro",0,-200,0);
  // peça de um personagem sentado: (ax,ay) da arte cai em (bx,by) da bicicleta
- const senta=(at,ax,ay,bx,by,z,corte,bra)=>{const f=.030*S(g*2)*m.vel+.015*S(t*2.2),cs=Math.cos(f),sn=S(f),pl=(x,y,o)=>{x=(x-ax)*z;y=(y-ay)*z;G(bx+x*cs-y*sn,by+x*sn+y*cs,o)},gir=([px,py],r,vol)=>{const c2=Math.cos(r),s2=S(r);return(x,y,o)=>{if(vol){o[0]=x;o[1]=y;vol(o);x=o[0];y=o[1]}x-=px;y-=py;pl(px+x*c2-y*s2,py+x*s2+y*c2,o)}};
-  P.des(corte||at.n,pl,{nx:2,ny:2});P.des(at.n+'_br',gir(at.pb,bra));const q=P.T[at.n+'_cab'].q,cab=gir(at.pc,at.cR*.7,o=>redondo(o,q,cl(at.yR,-.6,.6),cl(at.pR,-.4,.4),.4)),mm={nx:14,ny:12};P.des(at.n+'_cab',cab,mm);if(at.olhosFechados())P.des(at.n+'_olho',cab,mm);if(at.fala){const v=at.nivel;if(v<.13)P.des(at.n+'_fecha',cab,mm);else if(v<.42)P.des(at.n+'_meia',cab,mm)}};
- senta(te,690,690,-176,-216,1.06,null,.10+.10*S(t*3)*(te.fala?2:.5));senta(n,474,560,BANCO[0]+18,BANCO[1]-8,.88,'n3_tr',.42+.03*S(g*2));B.pedal();B.perna()}
+ const senta=(at,ax,ay,bx,by,z,corte,bra,segura)=>{const f=.030*S(g*2)*m.vel+.015*S(t*2.2),cs=Math.cos(f),sn=S(f),pl=(x,y,o)=>{x=(x-ax)*z;y=(y-ay)*z;G(bx+x*cs-y*sn,by+x*sn+y*cs,o)},gir=([px,py],r,vol)=>{const c2=Math.cos(r),s2=S(r);return(x,y,o)=>{if(vol){o[0]=x;o[1]=y;vol(o);x=o[0];y=o[1]}x-=px;y-=py;pl(px+x*c2-y*s2,py+x*s2+y*c2,o)}};
+  P.des(corte||at.n,pl,{nx:2,ny:2});if(segura){const X=(at.pb[0]-ax)*z-47,Y=(at.pb[1]-ay)*z-2,l=braco([bx+X*cs-Y*sn,by+X*sn+Y*cs],segura);osso('bi_mao',l.j[0],l.j[1],l.k,0,-36);osso('bi_manga',bx+X*cs-Y*sn,by+X*sn+Y*cs,l.c,0,-36)}else P.des(at.n+'_br',gir(at.pb,bra));const q=P.T[at.n+'_cab'].q,cab=gir(at.pc,at.cR*.7,o=>redondo(o,q,cl(at.yR,-.6,.6),cl(at.pR,-.4,.4),.4)),mm={nx:14,ny:12};P.des(at.n+'_cab',cab,mm);if(at.olhosFechados())P.des(at.n+'_olho',cab,mm);if(at.fala){const v=at.nivel;if(v<.13)P.des(at.n+'_fecha',cab,mm);else if(v<.42)P.des(at.n+'_meia',cab,mm)}};
+ senta(te,690,690,-176,-216,1.06,null,.10+.10*S(t*3)*(te.fala?2:.5));senta(n,474,560,BANCO[0]+18,BANCO[1]-8,.88,'n3_tr',0,GUIDAO);B.pedal();B.perna()}
 
 // ------------------------------------------------ peças da capa
 const bot={ap:0,v:0,vv:0,ido:-1};
