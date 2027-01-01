@@ -10,7 +10,10 @@ export const contexto=()=>{iniciar();try{if(navigator.audioSession)navigator.aud
 export function ajusta(){if(!ac)return;gv.gain.value=vol.voz;gm.gain.setTargetAtTime(vol.musica*(fonte||mudo?.10:.30),ac.currentTime,.15)}
 let mudo=false;export const calaMusica=x=>{mudo=x;if(ac)gm.gain.setTargetAtTime(x?0:vol.musica*.30,ac.currentTime,.1)};
 // o arquivo da voz fica guardado pequeno (mp3). Só as últimas 30 falas ficam abertas na memória
-const mp3={},baixa=k=>mp3[k]??=fetch(`vozes/${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete mp3[k];return null});
+// PAC: na cópia do Claude as vozes vão juntas em pacotes (fontes/empacota.py preenche); aqui fica vazio e cada fala é um mp3
+const PAC={},pacs={},pacote=n=>pacs[n]??=fetch(`vozes/p${n}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete pacs[n];return{}});
+const umaVoz=k=>k in PAC?pacote(PAC[k]).then(p=>{if(!p[k])throw 0;return Uint8Array.from(atob(p[k]),c=>c.charCodeAt(0)).buffer}):fetch(`vozes/${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
+const mp3={},baixa=k=>mp3[k]??=umaVoz(k).catch(()=>{delete mp3[k];return null});
 const carrega=k=>{const q=buf[k]??baixa(k).then(b=>b&&new Promise((a,e)=>ac.decodeAudioData(b.slice(0),a,e))).catch(()=>null).then(b=>{if(!b)delete buf[k];return b});delete buf[k];buf[k]=q;const L=Object.keys(buf);if(L.length>30)delete buf[L[0]];return q};
 export function parar(){const f=fim;fim=null;try{fonte?.stop()}catch{}fonte=null;f&&f();ajusta()}
 let vez=0;
