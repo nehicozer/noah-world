@@ -4,12 +4,14 @@ let ac,gv,gm,ge,an,buf={},fonte=null,fim=null,dados;const nota=n=>440*2**((n-69)
 export const vol={voz:1,musica:.6};export const nivel={v:0};
 export function iniciar(){if(ac){ac.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
  ac=new A();const m=ac.createDynamicsCompressor();m.connect(ac.destination);gv=ac.createGain();ge=ac.createGain();gm=ac.createGain();an=ac.createAnalyser();an.fftSize=512;dados=new Float32Array(512);gv.connect(an);an.connect(m);ge.connect(m);gm.connect(m);ge.gain.value=.55;ajusta();ac.resume();
- {const K=Object.keys(FALAS);let i=0;const vai=async()=>{while(i<K.length)await carrega(K[i++])};for(let j=0;j<6;j++)vai()}musica();
+ {const K=Object.keys(FALAS);let i=0;const vai=async()=>{while(i<K.length)await baixa(K[i++])};for(let j=0;j<4;j++)vai()}musica();
  document.addEventListener('visibilitychange',()=>document.hidden?ac.suspend():ac.resume())}
 export const contexto=()=>{iniciar();try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch{}return ac};
 export function ajusta(){if(!ac)return;gv.gain.value=vol.voz;gm.gain.setTargetAtTime(vol.musica*(fonte||mudo?.10:.30),ac.currentTime,.15)}
 let mudo=false;export const calaMusica=x=>{mudo=x;if(ac)gm.gain.setTargetAtTime(x?0:vol.musica*.30,ac.currentTime,.1)};
-const carrega=k=>buf[k]??=fetch(`vozes/${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((a,e)=>ac.decodeAudioData(b,a,e))).catch(()=>{buf[k]=undefined;return null});
+// o arquivo da voz fica guardado pequeno (mp3). Só as últimas 30 falas ficam abertas na memória
+const mp3={},baixa=k=>mp3[k]??=fetch(`vozes/${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete mp3[k];return null});
+const carrega=k=>{const q=buf[k]??baixa(k).then(b=>b&&new Promise((a,e)=>ac.decodeAudioData(b.slice(0),a,e))).catch(()=>null).then(b=>{if(!b)delete buf[k];return b});delete buf[k];buf[k]=q;const L=Object.keys(buf);if(L.length>30)delete buf[L[0]];return q};
 export function parar(){const f=fim;fim=null;try{fonte?.stop()}catch{}fonte=null;f&&f();ajusta()}
 let vez=0;
 export async function falar(k){parar();const m=++vez;const b=ac&&await Promise.race([carrega(k),new Promise(r=>setTimeout(r,2500))]);if(m!=vez)return;
@@ -23,9 +25,11 @@ let rb;function ruido({t=0,d=.2,p=.3,f=1200,q=1,ate,tipo='bandpass'}={}){if(!ac)
 const marimba=(n,t=0,p=.35,onde=ge)=>{tom(nota(n),{t,d:.55,p,onde});tom(nota(n)*4,{t,d:.12,p:p*.22,onde})};
 // os sons perdidos da ilha
 const SONS=[()=>{for(const[n,q]of[[96,0],[91,.16],[100,.32]])tom(nota(n),{t:q,d:.5,p:.26,ate:nota(n)*1.06})},()=>{for(const q of[0,.17,.34]){tom(620,{t:q,d:.09,p:.6,ate:380,tipo:'triangle'});ruido({t:q,d:.05,p:.4,f:1300})}},()=>{for(const q of[0,.26]){tom(1900,{t:q,d:.09,p:.3,ate:3100});tom(3000,{t:q+.1,d:.14,p:.3,ate:1700})}},()=>{ruido({d:.75,p:.42,f:420,ate:2400,q:.8});tom(140,{d:.6,p:.2,ate:300,tipo:'triangle'})},
- ()=>{ruido({d:.08,p:.5,f:3200,ate:900});tom(180,{t:.05,d:.7,p:.45,ate:48,tipo:'triangle'});ruido({t:.06,d:.8,p:.4,f:420,ate:90})},()=>{for(const q of[0,.42])ruido({t:q,d:.55,p:.36,f:500,ate:1700,q:2.4})},()=>{for(const q of[0,.14,.32]){ruido({t:q,d:.05,p:.4,f:4200,q:3});tom(2100,{t:q,d:.16,p:.2,ate:2600})}},()=>{for(const[n,q]of[[76,0],[79,.22],[84,.44]])tom(nota(n),{t:q,d:.9,p:.2,a:.12})}];
+ ()=>{ruido({d:.08,p:.5,f:3200,ate:900});tom(180,{t:.05,d:.7,p:.45,ate:48,tipo:'triangle'});ruido({t:.06,d:.8,p:.4,f:420,ate:90})},()=>{for(const q of[0,.42])ruido({t:q,d:.55,p:.36,f:500,ate:1700,q:2.4})},()=>{for(const q of[0,.14,.32]){ruido({t:q,d:.05,p:.4,f:4200,q:3});tom(2100,{t:q,d:.16,p:.2,ate:2600})}},()=>{for(const[n,q]of[[76,0],[79,.22],[84,.44]])tom(nota(n),{t:q,d:.9,p:.2,a:.12})},
+ ()=>{for(const q of[0,.24]){tom(260,{t:q,d:.16,p:.5,ate:760});ruido({t:q+.08,d:.1,p:.2,f:900,ate:400,q:2})}},()=>{ruido({d:1,p:.42,f:500,ate:3000,q:.7});ruido({t:.55,d:.8,p:.26,f:3600,ate:800,q:.6})},()=>{tom(240,{d:.8,p:.34,ate:520,a:.1});tom(520,{t:.75,d:.9,p:.3,ate:300,a:.06});tom(480,{d:.8,p:.1,ate:1040,a:.1})},()=>{for(const[n,q]of[[88,0],[95,.13],[88,.34],[100,.47]])tom(nota(n),{t:q,d:.5,p:.2})}];
 export const sfx={
  som(i){SONS[i]()},sino(f=1){for(const[n,p,d]of[[60,.42,2.6],[67,.20,2],[72,.26,2.2],[76,.14,1.6],[84,.10,1]])tom(nota(n),{d:d*f+.15,p:p*f,a:.004});ruido({d:.05,p:.25*f,f:2600})},
+ sinoM(f=1){for(const[n,p,d]of[[65,.36,3.2],[72,.22,2.8],[77,.26,2.4],[81,.16,2.2],[88,.10,1.6]]){tom(nota(n),{d:d*f+.2,p:p*f,a:.006});tom(nota(n)*1.004,{d:d*f+.2,p:p*f*.5,a:.006})}},tinta(){tom(300,{d:.14,p:.4,ate:880});ruido({t:.05,d:.18,p:.22,f:1400,ate:500,q:1.5})},onda(){ruido({d:1.3,p:.42,f:420,ate:2800,q:.7});ruido({t:.7,d:.9,p:.24,f:3400,ate:700,q:.6})},canto(i){tom(nota([60,64,67,72,76,79,84][i%7]),{d:.7,p:.3,a:.05,ate:nota([60,64,67,72,76,79,84][i%7])*1.03});marimba([72,76,79,84,88,91,96][i%7],0,.3)},acende(){[76,83,88,95].forEach((n,i)=>tom(nota(n),{t:i*.06,d:.7,p:.16}))},
  sinoL(f=1){for(const[n,p,d]of[[67,.34,3],[74,.2,2.6],[79,.26,2.4],[83,.14,2],[91,.10,1.4]])tom(nota(n),{d:d*f+.2,p:p*f,a:.006})},raio(){ruido({d:.12,p:.6,f:4200,ate:700});tom(240,{t:.03,d:.8,p:.5,ate:44,tipo:'triangle'});ruido({t:.05,d:.9,p:.45,f:500,ate:80})},brisa(){ruido({d:.6,p:.16,f:600,ate:1500,q:1.8})},gelo(){for(const q of[0,.06]){ruido({t:q,d:.05,p:.28,f:4600,q:3});tom(1900+q*9000,{t:q,d:.2,p:.12,ate:2700})}},estrela(i){tom(nota([72,74,76,79,81,84,86,88,91,93][i%10]),{d:.5,p:.16,a:.02})},
  vez(){tom(880,{d:.08,p:.22});tom(1175,{t:.09,d:.12,p:.22})},ouvi(){tom(1175,{d:.07,p:.14,ate:980})},
  toque(){tom(620,{d:.09,p:.25,ate:900})},pop(){tom(300,{d:.12,p:.4,ate:1100});ruido({d:.06,p:.12,f:3000})},boing(){tom(220,{d:.32,p:.35,ate:420,tipo:'triangle'});tom(420,{t:.12,d:.3,p:.25,ate:240,tipo:'triangle'})},

@@ -117,4 +117,4 @@ cx('ps',-70,-152,140,172,psiu2.ps_corpo),cx('ps_br',-14,-65,136,135,psiu2.ps_br)
 ...[['pt',pato],['co',coelho],['pi',pinguim],['cu',coruja],['ps',psiu2]].flatMap(([n,o])=>[...[0,1,2].map(i=>cx(`${n}_b${i}`,-46,-32,98,76,o[`${n}_b${i}`]))])];
 // cabeça de olhos fechados: o mesmo desenho, com a pálpebra
 for(const m of MON.filter(m=>m[0].endsWith('_cab')))MON.push([m[0]+'f',m[1],()=>{FE=true;m[2]();FE=false}]);
-export {cristal,floco,vol,estrelinha,redemoinho,raio,gomos,olho};
+export const fechaOlhos=v=>{FE=v};export {cristal,floco,vol,estrelinha,redemoinho,raio,gomos,olho,luz,corado,boca};

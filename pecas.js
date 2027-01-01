@@ -1,6 +1,6 @@
 // Peças desenhadas por código para os minigames e o mapa, no traço da arte: contorno escuro, cor viva e sombra recortada
 import {sorteio,pinceladas,regiao,barranco,luzIlha,caminho,chaoSombra,onda,pintaObjetos} from './tinta.js';
-import {usa,em,traco,cheio,forma,pincel,uniao,elip,poe} from './base.js';import {OBJ,COISA} from './itens.js';import {psiu} from './psiu.js';import {som2} from './pecas2.js';
+import {usa,em,traco,cheio,forma,pincel,uniao,elip,poe} from './base.js';import {OBJ,COISA} from './itens.js';import {psiu} from './psiu.js';import {som2} from './pecas2.js';import {som3} from './pecas3.js';
 const PI=Math.PI,TT='#3b2230';
 export const CORES={rosa:['#ff6fa5','#c93a78','#ffc2da'],amarela:['#ffd23a','#dd9718','#fff0a8'],azul:['#4aa6ff','#1f68c9','#bfe2ff'],roxa:['#a873f5','#6c3dc0','#dcc6ff']};
 const olhos=(x,y,e=1,fecha)=>em(x,y,0,()=>{for(const l of[-1,1]){if(fecha)pincel(l*13-7,0,l*13,-8,l*13+7,0,4,TT,.5,.5);else{cheio(elip(l*13,0,6.2,8.4),TT);cheio(elip(l*13-2,-3.4,2.4,3),'#fff')}cheio(elip(l*25,10,6,3.8),'rgba(255,90,110,.55)')}},e,e);
@@ -59,4 +59,4 @@ function ruina(){for(const x of[-92,62])forma(`M${x},0 L${x+3},-120 L${x+31},-12
 export const TEX=[...Object.keys(CORES).flatMap(k=>[['cc_'+k,190,140,c=>D.concha(c,k)],['fl_'+k,200,200,c=>D.florCab(c,k,0)],['fl1_'+k,200,200,c=>D.florCab(c,k,1)],['fl2_'+k,200,200,c=>D.florCab(c,k,2)],['as_'+k,130,130,c=>D.asa(c,k)]]),['haste',190,320,D.haste],['bolha',210,210,D.bolha],['tocha',110,350,D.tocha],['siri',150,120,D.siri],['asaC',40,70,D.corpoAsa],['nuvem',210,120,D.nuvem],['petala',34,34,D.petala],...[0,1,2,3].map(i=>['som_'+i,200,200,c=>D.som(c,i)]),['sino',180,220,D.sino],['corda',90,410,D.corda],['psiu',330,420,c=>em(10,200,0,()=>psiu(c,{}))],['bolaF',120,120,D.bolaFogo],['ponto',150,150,D.interroga],['marca',150,150,c=>D.marca(c,'#fff3cf')],['marcaT',150,150,c=>D.marca(c,'#9fb0c4')],['osso',140,80,D.osso],...Object.keys(OBJ).map(k=>['ob_'+k,190,200,()=>{if(k=='balao')em(0,-6,0,OBJ[k]);else OBJ[k]()}]),...['cogumelo','pedra','moita'].map(k=>['ob_'+k,230,200,()=>em(0,84,0,()=>COISA[k]())])];
 
 // ícone de um som num canvas da página
-export const iconeSom=(c,i)=>{usa(c);i>3?som2(c,i):D.som(c,i)};
+export const iconeSom=(c,i)=>{usa(c);i>7?som3(c,i):i>3?som2(c,i):D.som(c,i)};
