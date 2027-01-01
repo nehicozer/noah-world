@@ -292,7 +292,7 @@ async function guardaSom(i,quem,fala,de){const u=Math.min(W/420,H/620)*1.15,p={x
  else{const q=A2.ondeAtor('t');await voaPara(o,r,p,q[0]-20*q[2],q[1]-170*q[2]);mostraSons(i%4+1,i%4);sfx.buzina();T.toca('festa');if(i%4==0)await diz(T,'t_guarda2')}
  N.toca('festa');await pausa(500)}
 let rFase=0;async function voaPara(o,r,p,x,y){const x0=p.x,y0=p.y;sfx.vento();await anima(.6,k=>{const e=k*k;p.x=x0+(x-x0)*e;p.y=y0+(y-y0)*e-60*Math.sin(k*3.14);o.e=.95-.65*e;r.e=.55*(1-k)});A2.tira(o);A2.tira(r);A2.estrelas(x,y,14);sfx.certo()}
-const TW='todos';const todosFazem=g=>{for(const p of[N,T,X])p.toca(g)},paramDanca=()=>{for(const a of[A2.N,A2.T,A2.X])if(a?.acao=='danca')a.acao=null};
+const TW='todos';const todosFazem=g=>{for(const p of[N,T,X])p.toca(g)},paramDanca=()=>{for(const a of[A2.N,A2.T,A2.X])if(a?.acao=='danca')a.acaba=1};
 const embaralha=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L};
 
 // ---------------------------------------------------------------- mapa: Noah e Teco andam até o próximo lugar
